@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mesa dos Amigos</title>
+  <meta name="description" content="Poker, pife, cacheta, dominó, fubica e dama para jogar online com até 4 amigos.">
+  <meta name="theme-color" content="#2c0a18">
+  <meta property="og:title" content="Mesa dos Amigos">
+  <meta property="og:description" content="Puxe uma cadeira: poker, pife, cacheta, dominó, fubica e dama com até 4 amigos.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2312694a'/%3E%3Cpath fill='%23fff6e3' d='M50 14C66 34 84 44 84 62c0 11-8 17-17 17-6 0-11-3-14-8 1 8 3 13 8 17H39c5-4 7-9 8-17-3 5-8 8-14 8-9 0-17-6-17-17 0-18 18-28 34-48Z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&family=Sansita:wght@800;900&display=swap">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Naipes usados por todas as cartas -->
+  <svg width="0" height="0" class="defs" aria-hidden="true">
+    <symbol id="s-H" viewBox="0 0 100 100"><path fill="currentColor" d="M50 91C20 65 6 48 6 31 6 17 16 8 28 8c10 0 18 6 22 15C54 14 62 8 72 8c12 0 22 9 22 23 0 17-14 34-44 60Z"/></symbol>
+    <symbol id="s-D" viewBox="0 0 100 100"><path fill="currentColor" d="M50 3 86 50 50 97 14 50Z"/></symbol>
+    <symbol id="s-S" viewBox="0 0 100 100"><path fill="currentColor" d="M50 5c18 23 43 34 43 56 0 13-10 20-20 20-8 0-14-3-18-9 1 10 4 18 10 23H35c6-5 9-13 10-23-4 6-10 9-18 9C17 81 7 74 7 61 7 39 32 28 50 5Z"/></symbol>
+    <symbol id="s-C" viewBox="0 0 100 100"><g fill="currentColor"><circle cx="50" cy="26" r="21"/><circle cx="27" cy="58" r="21"/><circle cx="73" cy="58" r="21"/><path d="M45 45h10c0 25 3 41 10 50H35c7-9 10-25 10-50Z"/></g></symbol>
+  </svg>
+
+  <header id="topbar">
+    <button id="brand" class="brand" type="button">Mesa dos Amigos</button>
+    <span id="gameTitle"></span>
+    <span id="status" class="status" role="status" data-state="idle"><i></i><span></span></span>
+    <button id="btnRules" class="bar-btn" type="button" hidden>Regras</button>
+    <button id="btnBack" class="bar-btn" type="button" hidden>Sala</button>
+    <button id="btnLeave" class="bar-btn" type="button" hidden>Sair</button>
+  </header>
+
+  <main>
+    <!-- Lobby: escolher o jogo, criar ou entrar -->
+    <section id="home" class="screen">
+      <div class="home-side">
+        <h1>Puxe uma cadeira</h1>
+        <p class="lead">Escolha a mesa, mande o link no grupo e jogue com até 4 amigos. Sem cadastro e sem instalar nada.</p>
+        <form id="formName" autocomplete="off">
+          <label for="inName">Seu nome</label>
+          <input id="inName" name="nome" maxlength="14" placeholder="Como te chamam na mesa" required>
+          <button id="btnCreate" class="btn gold" type="submit">Criar sala</button>
+        </form>
+        <form id="formJoin" autocomplete="off">
+          <label for="inCode">Já tem um código?</label>
+          <div class="row">
+            <input id="inCode" name="codigo" maxlength="24" placeholder="mesa-4821" autocapitalize="none" spellcheck="false">
+            <button class="btn line" type="submit">Entrar</button>
+          </div>
+        </form>
+        <p id="homeError" class="error" role="alert" hidden></p>
+      </div>
+      <div id="tables" class="tables" role="radiogroup" aria-label="Escolha o jogo"></div>
+    </section>
+
+    <!-- Sala de espera -->
+    <section id="room" class="screen" hidden></section>
+
+    <!-- Partida -->
+    <section id="game" class="screen" hidden>
+      <div id="stage"></div>
+      <div id="over" hidden></div>
+    </section>
+  </main>
+
+  <!-- Convite: quem abre ?sala=CODIGO só informa o nome -->
+  <dialog id="dlgInvite">
+    <form id="formInvite" autocomplete="off">
+      <h2>Tem uma cadeira para você</h2>
+      <p>Você foi convidado para a sala <strong id="inviteCode"></strong>.</p>
+      <label for="inInviteName">Seu nome</label>
+      <input id="inInviteName" maxlength="14" placeholder="Como te chamam na mesa" required>
+      <p id="inviteError" class="error" role="alert" hidden></p>
+      <button class="btn gold" type="submit">Entrar na sala</button>
+      <button class="btn plain" type="button" id="btnInviteCancel">Ir para o lobby</button>
+    </form>
+  </dialog>
+
+  <dialog id="dlgMsg">
+    <h2 id="msgTitle"></h2>
+    <div id="msgBody"></div>
+    <div id="msgButtons" class="dlg-buttons"></div>
+  </dialog>
+
+  <div id="reconnect" hidden><div><span class="spinner"></span><p>A conexão caiu. Tentando voltar para a mesa...</p></div></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="rotate"><p>Vire o celular em pé para ver a mesa inteira.</p></div>
+
+  <noscript>Este site precisa de JavaScript para funcionar.</noscript>
+  <script src="./js/common.js"></script>
+  <script src="./js/network.js"></script>
+  <script src="./js/games/poker.js"></script>
+  <script src="./js/games/pife.js"></script>
+  <script src="./js/games/cacheta.js"></script>
+  <script src="./js/games/domino.js"></script>
+  <script src="./js/games/fubica.js"></script>
+  <script src="./js/games/dama.js"></script>
+  <script src="./js/lobby.js"></script>
+</body>
+</html>
